@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Timetable{% endblock %}
+{% block content %}
+<div class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo-section">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" style="margin-right: 1rem;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <div>
+                    <h2 style="margin: 0;">My Weekly Timetable</h2>
+                </div>
+            </div>
+            {% if enrollments %}
+            <button onclick="downloadTimetable()" class="btn btn-primary btn-sm">
+                <i class="fas fa-download"></i> Download
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    {% if not enrollments %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <h3 style="margin-bottom: 1rem;">No Courses Enrolled</h3>
+        <p>Your timetable is empty. Please enroll in courses to see your schedule.</p>
+        <a href="{{ url_for('semester_courses', semester_id=5) }}" class="btn btn-primary">Enroll Now</a>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body">
+            <div class="timetable-container">
+                <table class="timetable" id="timetableTable">
+                    <thead>
+                        <tr>
+                            <th>Time / Day</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Friday</th>
+                            <th>Saturday</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set time_slots = ['08:00:00 - 08:50:00', '09:00:00 - 09:50:00', '10:00:00 - 10:50:00', '11:00:00 - 11:50:00', '12:00:00 - 12:50:00', '13:00:00 - 13:50:00', '14:00:00 - 14:50:00', '15:00:00 - 15:50:00'] %}
+                        {% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] %}
+                        
+                        {% for time_slot in time_slots %}
+                        <tr>
+                            <td class="time-slot">{{ time_slot.split(' - ')[0] }}</td>
+                            {% for day in days %}
+                            <td>
+                                {% for enrollment in enrollments %}
+                                    {% for schedule_item in enrollment.schedule %}
+                                        {% if day in schedule_item and time_slot in schedule_item %}
+                                            <div class="class-slot">
+                                                <div class="class-code">{{ enrollment.course_code }}</div>
+                                                <div class="class-faculty">{{ enrollment.faculty_name.split(' ')[0] }}</div>
+                                                <div class="class-room">{{ enrollment.room }}</div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

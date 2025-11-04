@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - My-GITAM{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+                <div>
+                    <h2 style="margin: 0;">My-GITAM Dashboard</h2>
+                    <p style="margin: 0; color: #6b7280;">Course Registration System</p>
+                </div>
+            </div>
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-name">{{ student.name or student.username }}</div>
+                    <div class="user-id">ID: {{ student.username }}</div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-user"></i></div>
+            <div class="stat-content">
+                <h3>{{ student.username }}</h3>
+                <p>Student ID</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-book-open"></i></div>
+            <div class="stat-content">
+                <h3>{{ enrolled_count }}</h3>
+                <p>Enrolled Courses</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Current Semester</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-calendar-alt"></i></div>
+            <div class="stat-content">
+                <h3>{{ total_credits or 0 }}</h3>
+                <p>Total Credits</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-list-alt"></i> Select Semester for Registration</h3>
+        </div>
+        <div class="card-body">
+            <div class="semester-grid">
+                <div class="semester-card current" onclick="window.location.href='{{ url_for('semester_courses', semester_id=5) }}'">
+                    <div class="semester-header">
+                        <div class="semester-badge current">Current</div>
+                        <h4 class="semester-title">Semester 5</h4>
+                        <p class="semester-description">Advanced topics: SE, AI, Algorithms, and Databases.</p>
+                        <div class="semester-stats">
+                            <span class="course-count"><i class="fas fa-book"></i> 8 courses</span>
+                            <div class="btn btn-primary btn-sm">Register Now</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% for i in range(4, 0, -1) %}
+                <div class="semester-card" onclick="window.location.href='{{ url_for('semester_courses', semester_id=i) }}'">
+                    <div class="semester-header">
+                        <div class="semester-badge completed">Completed</div>
+                        <h4 class="semester-title">Semester {{ i }}</h4>
+                        <p class="semester-description">Foundation and core CS courses.</p>
+                        <div class="semester-stats">
+                             <span class="course-count"><i class="fas fa-book"></i> 3 courses</span>
+                            <div class="btn btn-secondary btn-sm">View</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

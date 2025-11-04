@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Semester {{ semester }} Courses{% endblock %}
+{% block content %}
+<div class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo-section">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" style="margin-right: 1rem;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <div>
+                    <h2 style="margin: 0;">Semester {{ semester }} Registration</h2>
+                    <p style="margin: 0; color: #6b7280;">{{ courses|length }} courses available</p>
+                </div>
+            </div>
+             <a href="{{ url_for('timetable') }}" 
+               class="btn btn-primary btn-sm {{ 'btn-secondary' if enrollments|length == 0 }}"
+               {% if enrollments|length == 0 %}style="pointer-events:none;opacity:0.6;"{% endif %}>
+                <i class="fas fa-calendar"></i> View Timetable
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-graduation-cap"></i> Available Courses</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Name</th>
+                            <th>Credits</th>
+                            <th>Faculty Selection</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        {% set is_enrolled = namespace(value=false) %}
+                        {% for enrollment in enrollments %}
+                            {% if enrollment.course_code == course.course_code %}
+                                {% set is_enrolled.value = true %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <tr class="{{ 'enrolled' if is_enrolled.value }}">
+                            <td><code>{{ course.course_code }}</code></td>
+                            <td style="font-weight: 500;">{{ course.course_name }}</td>
+                            <td style="text-align: center; font-weight: 600;">{{ course.credits }}</td>
+                            <td>
+                                {% if not is_enrolled.value %}
+                                <form method="POST" action="{{ url_for('enroll') }}" class="enroll-form">
+                                    <input type="hidden" name="course_code" value="{{ course.course_code }}">
+                                    <select name="faculty_name" class="form-control" required>
+                                        <option value="" disabled selected>Select Faculty</option>
+                                        {% for faculty in faculty_data[course.course_code] %}
+                                        <option value="{{ faculty.name }}">{{ faculty.name }} - {{ faculty.room }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if is_enrolled.value %}
+                                    <form method="POST" action="{{ url_for('unenroll') }}" style="display: inline;">
+                                        <input type="hidden" name="course_code" value="{{ course.course_code }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-times"></i> Unenroll
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button type="button" class="btn btn-success btn-sm" onclick="enrollInCourse(this)">
+                                        <i class="fas fa-plus"></i> Enroll
+                                    </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Small script to submit the correct form
+function enrollInCourse(button) {
+    const form = button.closest('tr').querySelector('.enroll-form');
+    if (form && form.faculty_name.value) {
+        form.submit();
+    } else {
+        alert('Please select a faculty first!');
+    }
+}
+</script>
+{% endblock %}
